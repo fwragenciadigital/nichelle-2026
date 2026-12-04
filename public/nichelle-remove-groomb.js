@@ -5,7 +5,7 @@
  */
 (function () {
   "use strict";
-  if (window.__N27_GROOMB_CREDIT_GUARD__?.version === "3.0.0") return;
+  if (window.__N27_GROOMB_CREDIT_GUARD__?.version === "3.1.0") return;
 
   const popover = 'div.t[popover="manual"]';
   const logo = 'img[src*="groomb-logo.png" i]';
@@ -13,7 +13,7 @@
   const legacy = 'a[href*="groomb.com.br" i], ' + logo;
   const group = popover + ':has(' + logo + '):has(' + platform + ')';
   const embedded = 'iframe[srcdoc*="groomb-logo.png" i][srcdoc*="li-pro.png" i]';
-  const guard = window.__N27_GROOMB_CREDIT_GUARD__ = { version: "3.0.0", hidden: 0 };
+  const guard = window.__N27_GROOMB_CREDIT_GUARD__ = { version: "3.1.0", hidden: 0 };
   const roots = new WeakSet(), frames = new WeakSet(), hidden = new WeakSet();
   const css = group + ', ' + embedded + ', [data-n27-groom-hidden="1"]{display:none!important;visibility:hidden!important;pointer-events:none!important}';
 
@@ -37,20 +37,19 @@
     }
   }
 
-  // Tema 4433: document.createElement('gs-' + Math.random().toString(36).slice(2,8)).
-  // O ShadowRoot e fechado, portanto a assinatura nao aparece em querySelector.
-  // O nome aleatorio e a combinacao de estilos identificam somente esse host.
+  // O tema 4433 insere um host gs-* diretamente no body, sem atributos.
+  // O popover no Shadow DOM fechado entra na camada superior do navegador.
+  // Desconectar o host retira o popover dessa camada.
   function inspectClosedHost(el) {
-    if (!el || el.nodeType !== 1 || !/^gs-[a-z0-9]{1,6}$/.test(el.localName)) return;
-    if (hidden.has(el)) { hide(el); return; }
-    const st = el.style;
-    if (st.getPropertyPriority("font-size") === "important" &&
-        st.getPropertyValue("font-size") === "11px" &&
-        st.getPropertyPriority("z-index") === "important" &&
-        st.getPropertyPriority("pointer-events") === "important" &&
-        st.getPropertyPriority("position") === "important") {
-      hide(el);
+    if (el.parentElement !== el.ownerDocument.body ||
+        !/^gs-[a-z0-9]{6}$/.test(el.localName) ||
+        el.shadowRoot || el.childNodes.length || el.constructor !== HTMLElement) return;
+
+    if (!hidden.has(el)) {
+      hidden.add(el);
+      guard.hidden++;
     }
+    el.remove();
   }
 
   function inspectGroup(el, frame) {
@@ -88,7 +87,10 @@
     node.querySelectorAll(group).forEach(el => inspectGroup(el, frame));
     node.querySelectorAll(legacy).forEach(el => hide(el.matches("img") ? el.closest("a") || el : el));
     node.querySelectorAll("iframe").forEach(inspectFrame);
-    node.querySelectorAll("*").forEach(el => { inspectClosedHost(el); if (el.shadowRoot) monitor(el.shadowRoot, frame); });
+    node.querySelectorAll("*").forEach(el => {
+      inspectClosedHost(el);
+      if (el.shadowRoot) monitor(el.shadowRoot, frame);
+    });
   }
 
   function monitor(root, frame) {
