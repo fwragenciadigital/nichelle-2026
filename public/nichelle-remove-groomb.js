@@ -5,7 +5,7 @@
  */
 (function () {
   "use strict";
-  if (window.__N27_GROOMB_CREDIT_GUARD__?.version === "3.1.0") return;
+  if (window.__N27_GROOMB_CREDIT_GUARD__?.version === "3.2.0") return;
 
   const popover = 'div.t[popover="manual"]';
   const logo = 'img[src*="groomb-logo.png" i]';
@@ -13,7 +13,7 @@
   const legacy = 'a[href*="groomb.com.br" i], ' + logo;
   const group = popover + ':has(' + logo + '):has(' + platform + ')';
   const embedded = 'iframe[srcdoc*="groomb-logo.png" i][srcdoc*="li-pro.png" i]';
-  const guard = window.__N27_GROOMB_CREDIT_GUARD__ = { version: "3.1.0", hidden: 0 };
+  const guard = window.__N27_GROOMB_CREDIT_GUARD__ = { version: "3.2.0", hidden: 0 };
   const roots = new WeakSet(), frames = new WeakSet(), hidden = new WeakSet();
   const css = group + ', ' + embedded + ', [data-n27-groom-hidden="1"]{display:none!important;visibility:hidden!important;pointer-events:none!important}';
 
@@ -37,11 +37,11 @@
     }
   }
 
-  // O tema 4433 insere um host gs-* diretamente no body, sem atributos.
+  // O tema 4433 insere o host gs-* no body ou dentro do rodapé nativo.
   // O popover no Shadow DOM fechado entra na camada superior do navegador.
   // Desconectar o host retira o popover dessa camada.
   function inspectClosedHost(el) {
-    if (el.parentElement !== el.ownerDocument.body ||
+    if (!el.ownerDocument.body?.contains(el) ||
         !/^gs-[a-z0-9]{6}$/.test(el.localName) ||
         el.shadowRoot || el.childNodes.length || el.constructor !== HTMLElement) return;
 
