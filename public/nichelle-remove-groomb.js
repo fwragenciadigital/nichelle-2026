@@ -1,11 +1,11 @@
 /*
  * Nichelle Imports | Bloqueio da assinatura Groomb inserida dinamicamente.
- * Abrange documento principal, popovers, iframes acessiveis e shadow roots abertos.
+ * Abrange tambem o host gs-* de Shadow DOM fechado do tema 4433.
  * Preserva os demais iframes, modais e creditos nativos da plataforma.
  */
 (function () {
   "use strict";
-  if (window.__N27_GROOMB_CREDIT_GUARD__?.version === "2.0.0") return;
+  if (window.__N27_GROOMB_CREDIT_GUARD__?.version === "3.0.0") return;
 
   const popover = 'div.t[popover="manual"]';
   const logo = 'img[src*="groomb-logo.png" i]';
@@ -13,9 +13,9 @@
   const legacy = 'a[href*="groomb.com.br" i], ' + logo;
   const group = popover + ':has(' + logo + '):has(' + platform + ')';
   const embedded = 'iframe[srcdoc*="groomb-logo.png" i][srcdoc*="li-pro.png" i]';
-  const guard = window.__N27_GROOMB_CREDIT_GUARD__ = { version: "2.0.0", hidden: 0 };
+  const guard = window.__N27_GROOMB_CREDIT_GUARD__ = { version: "3.0.0", hidden: 0 };
   const roots = new WeakSet(), frames = new WeakSet(), hidden = new WeakSet();
-  const css = group + ', ' + embedded + '{display:none!important;visibility:hidden!important;pointer-events:none!important}';
+  const css = group + ', ' + embedded + ', [data-n27-groom-hidden="1"]{display:none!important;visibility:hidden!important;pointer-events:none!important}';
 
   function hide(el) {
     if (!el || el.nodeType !== 1) return;
@@ -34,6 +34,22 @@
       if (el.style.getPropertyValue(key) !== value || el.style.getPropertyPriority(key) !== "important") {
         el.style.setProperty(key, value, "important");
       }
+    }
+  }
+
+  // Tema 4433: document.createElement('gs-' + Math.random().toString(36).slice(2,8)).
+  // O ShadowRoot e fechado, portanto a assinatura nao aparece em querySelector.
+  // O nome aleatorio e a combinacao de estilos identificam somente esse host.
+  function inspectClosedHost(el) {
+    if (!el || el.nodeType !== 1 || !/^gs-[a-z0-9]{1,6}$/.test(el.localName)) return;
+    if (hidden.has(el)) { hide(el); return; }
+    const st = el.style;
+    if (st.getPropertyPriority("font-size") === "important" &&
+        st.getPropertyValue("font-size") === "11px" &&
+        st.getPropertyPriority("z-index") === "important" &&
+        st.getPropertyPriority("pointer-events") === "important" &&
+        st.getPropertyPriority("position") === "important") {
+      hide(el);
     }
   }
 
@@ -63,6 +79,7 @@
   function scan(node, frame) {
     if (!node || ![1, 9, 11].includes(node.nodeType)) return;
     if (node.nodeType === 1) {
+      inspectClosedHost(node);
       inspectGroup(node.closest(popover), frame);
       if (node.matches(legacy)) hide(node.matches("img") ? node.closest("a") || node : node);
       if (node.matches("iframe")) inspectFrame(node);
@@ -71,7 +88,7 @@
     node.querySelectorAll(group).forEach(el => inspectGroup(el, frame));
     node.querySelectorAll(legacy).forEach(el => hide(el.matches("img") ? el.closest("a") || el : el));
     node.querySelectorAll("iframe").forEach(inspectFrame);
-    node.querySelectorAll("*").forEach(el => { if (el.shadowRoot) monitor(el.shadowRoot, frame); });
+    node.querySelectorAll("*").forEach(el => { inspectClosedHost(el); if (el.shadowRoot) monitor(el.shadowRoot, frame); });
   }
 
   function monitor(root, frame) {
