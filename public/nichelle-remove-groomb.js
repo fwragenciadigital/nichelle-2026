@@ -7,15 +7,17 @@
   "use strict";
   if (window.__N27_GROOMB_CREDIT_GUARD__?.version === "3.2.0") return;
 
-  const popover = 'div.t[popover="manual"]';
-  const logo = 'img[src*="groomb-logo.png" i]';
-  const platform = 'img[src*="li-pro.png" i]';
-  const legacy = 'a[href*="groomb.com.br" i], ' + logo;
-  const group = popover + ':has(' + logo + '):has(' + platform + ')';
-  const embedded = 'iframe[srcdoc*="groomb-logo.png" i][srcdoc*="li-pro.png" i]';
-  const guard = window.__N27_GROOMB_CREDIT_GUARD__ = { version: "3.2.0", hidden: 0 };
-  const roots = new WeakSet(), frames = new WeakSet(), hidden = new WeakSet();
-  const css = group + ', ' + embedded + ', [data-n27-groom-hidden="1"]{display:none!important;visibility:hidden!important;pointer-events:none!important}';
+  // Usa var no escopo externo porque a Loja Integrada reescreve este bundle
+  // durante a minificação e pode mover declarações function para fora de blocos.
+  var popover = 'div.t[popover="manual"]';
+  var logo = 'img[src*="groomb-logo.png" i]';
+  var platform = 'img[src*="li-pro.png" i]';
+  var legacy = 'a[href*="groomb.com.br" i], ' + logo;
+  var group = popover + ':has(' + logo + '):has(' + platform + ')';
+  var embedded = 'iframe[srcdoc*="groomb-logo.png" i][srcdoc*="li-pro.png" i]';
+  var guard = window.__N27_GROOMB_CREDIT_GUARD__ = { version: "3.2.0", hidden: 0 };
+  var roots = new WeakSet(), frames = new WeakSet(), hidden = new WeakSet();
+  var css = group + ', ' + embedded + ', [data-n27-groom-hidden="1"]{display:none!important;visibility:hidden!important;pointer-events:none!important}';
 
   function hide(el) {
     if (!el || el.nodeType !== 1) return;
