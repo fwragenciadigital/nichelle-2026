@@ -39,7 +39,8 @@
       ativo:x.ativo!==false,
       logo:secureImage(x.logo||defaultLogo),
       imagem:secureImage(x.imagem||defaultPhoto),
-      textoComplementar:text(x.textoComplementar??"Beleza, cuidados pessoais e as últimas tendências em produtos importados.",220),
+      textoSobre:text(x.textoSobre??"",800),
+      textoComplementar:text(x.textoComplementar??"",220),
       tituloInstitucional:text(x.tituloInstitucional??"Institucional",50),
       tituloConta:text(x.tituloConta??"Área do Cliente",50),
       tituloAtendimento:text(x.tituloAtendimento??"Atendimento",50),
@@ -505,7 +506,7 @@
     }
     const originalLogo=secureImage(data.logo?.getAttribute("src")||"");
     const logo=cfg.logo||originalLogo||defaultLogo;
-    const desc=text(data.aboutText?.textContent||"",800);
+    const desc=cfg.textoSobre||text(data.aboutText?.textContent||"",800);
     const legal=text(data.copy?.textContent||data.copy?.parentElement?.textContent||"",260);
     const sig=JSON.stringify([cfg,logo,desc,legal,
       [...data.institution.querySelectorAll("a[href]")].map(a=>[a.textContent,a.href]),
@@ -625,5 +626,5 @@
   ["nichelle27:refresh","nichelle27:rodape:update"].forEach(evt=>document.addEventListener(evt,()=>{
     lastKey="";schedule();
   }));
-  window.NichelleFooter={version:"1.4.0",refresh:schedule,source:"loja-integrada-native"};
+  window.NichelleFooter={version:"1.4.1",refresh:schedule,source:"loja-integrada-native"};
 })();
